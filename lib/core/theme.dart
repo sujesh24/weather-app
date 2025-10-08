@@ -14,6 +14,7 @@ class AppTheme {
 
       textTheme: TextTheme(
         bodyMedium: GoogleFonts.poiretOne(color: Colors.black),
+        bodyLarge: GoogleFonts.poppins(color: Colors.black),
       ),
     );
   }

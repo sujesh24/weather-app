@@ -32,7 +32,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       body: _currentWeather == null
           ? const Center(child: CircularProgressIndicator())
@@ -75,6 +78,59 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: AppTheme.lightTheme.textTheme.bodyMedium!.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 48),
+                  //main view
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 30),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        ClipRect(child: Image.asset('assets/images/cludy.png')),
+                        Column(
+                          children: [
+                            //degree of temperature
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: _currentWeather!.temperature
+                                        .toStringAsFixed(0),
+                                    style: AppTheme
+                                        .lightTheme
+                                        .textTheme
+                                        .bodyLarge!
+                                        .copyWith(
+                                          fontSize: 80,
+                                          // fontWeight: FontWeight.bold,
+                                        ),
+                                  ),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.top,
+                                    child: Transform.translate(
+                                      offset: const Offset(-2, -70),
+                                      child: Text(
+                                        '°C',
+                                        style: TextStyle(fontSize: 24),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            //weather description
+                            Text(
+                              _currentWeather!.main,
+                              style: AppTheme.lightTheme.textTheme.bodyMedium!
+                                  .copyWith(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ],

@@ -1,11 +1,13 @@
 class Weather {
   final String cityName;
   final double temperature;
+  final String main;
   final String description;
 
-  Weather({
+  const Weather({
     required this.cityName,
     required this.temperature,
+    required this.main,
     required this.description,
   });
 
@@ -13,6 +15,7 @@ class Weather {
     return Weather(
       cityName: json['name'],
       temperature: json['main']['temp'].toDouble(),
+      main: json['weather'][0]['main'],
       description: json['weather'][0]['description'],
     );
   }
