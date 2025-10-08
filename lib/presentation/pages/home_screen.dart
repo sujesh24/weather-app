@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:weather_app/api/weather_api.dart';
+import 'package:weather_app/core/theme.dart';
 import 'package:weather_app/models/weather.dart';
-import 'package:weather_app/services/services.dart';
+import 'package:weather_app/services/weather_services.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _fetchWeather();
   }
 
+  //fetch weather
   Future<void> _fetchWeather() async {
     String cityName = await _weatherServices.getCityName();
     Weather weather = await _weatherServices.fetchWeather(cityName);
@@ -31,13 +34,52 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: _currentWeather != null
-            ? Text(
-                'Weather in ${_currentWeather!.cityName}: ${_currentWeather!.temperature.toString()}°C',
-              )
-            : const CircularProgressIndicator(),
-      ),
+      body: _currentWeather == null
+          ? const Center(child: CircularProgressIndicator())
+          : Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    DefaultColors.white,
+                    Colors.orange.shade200,
+                    DefaultColors.lightOrange,
+                    DefaultColors.darkOrange,
+                  ],
+                  stops: [0.0, 0.35, 0.75, 1.0],
+                ),
+              ),
+              padding: EdgeInsets.only(
+                top: MediaQuery.of(context).padding.top + 16,
+                left: 16,
+                right: 16,
+                bottom: 16,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  //top view
+                  Text(
+                    _currentWeather!.cityName,
+                    style: AppTheme.lightTheme.textTheme.bodyMedium!.copyWith(
+                      fontSize: 40,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    DateFormat('EEE, MMM d').format(DateTime.now()),
+                    style: AppTheme.lightTheme.textTheme.bodyMedium!.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }
