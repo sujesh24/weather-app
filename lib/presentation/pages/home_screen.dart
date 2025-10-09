@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 import 'package:weather_app/api/weather_api.dart';
 import 'package:weather_app/core/theme.dart';
 import 'package:weather_app/models/weather.dart';
+import 'package:weather_app/presentation/widgets/detail.dart';
 import 'package:weather_app/services/weather_services.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -71,9 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
-      body: _currentWeather == null
-          ? const Center(child: CircularProgressIndicator())
-          : Container(
+      body: _currentWeather != null
+          ? Container(
               width: double.infinity,
               height: double.infinity,
               decoration: BoxDecoration(
@@ -185,9 +185,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
+
+                  const SizedBox(height: 16),
+                  //bottom view info card
+                  DetailWidget(
+                    data:
+                        'Humidity: ${_currentWeather!.humidity.toStringAsFixed(0)}%',
+                    iconImage: 'assets/humidity.png',
+                  ),
+                  const SizedBox(height: 16),
+                  DetailWidget(
+                    data:
+                        'Wind: ${_currentWeather!.windSpeed.toStringAsFixed(0)} km/h',
+                    iconImage: 'assets/wind.png',
+                  ),
+                  const SizedBox(height: 16),
+                  DetailWidget(
+                    data:
+                        'Visibility: ${_currentWeather!.visibility.toStringAsFixed(0)} m',
+                    iconImage: 'assets/visibility.png',
+                  ),
                 ],
               ),
-            ),
+            )
+          : const Center(child: CircularProgressIndicator()),
     );
   }
 }
