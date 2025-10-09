@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:lottie/lottie.dart';
 import 'package:weather_app/api/weather_api.dart';
 import 'package:weather_app/core/theme.dart';
 import 'package:weather_app/models/weather.dart';
@@ -24,11 +26,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
   //fetch weather
   Future<void> _fetchWeather() async {
-    String cityName = await _weatherServices.getCityName();
-    Weather weather = await _weatherServices.fetchWeather(cityName);
-    setState(() {
-      _currentWeather = weather;
-    });
+    try {
+      String cityName = await _weatherServices.getCityName();
+      print('City Name: $cityName');
+      Weather weather = await _weatherServices.fetchWeather(cityName);
+      print('Weather fetched: ${weather.cityName}');
+      setState(() {
+        _currentWeather = weather;
+      });
+    } catch (e) {
+      print('Error fetching weather: $e');
+    }
+  }
+
+  //show animation
+  String getWeatherAnimation(String? weatherMainCondititon) {
+    if (weatherMainCondititon == null) return 'assets/clear.json';
+    switch (weatherMainCondititon.toLowerCase()) {
+      case 'clear':
+        return 'assets/clear.json';
+      case 'clouds':
+      case 'mist':
+      case 'smoke':
+      case 'haze':
+      case 'dust':
+      case 'fog':
+        return 'assets/cloud.json';
+      case 'rain':
+      case 'drizzle':
+        return 'assets/rain.json';
+      case 'thunderstorm':
+        return 'assets/storm.json';
+      case 'snow':
+        return 'assets/snow.json';
+
+      default:
+        return 'assets/clear.json';
+    }
   }
 
   @override
@@ -82,55 +116,73 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 48),
                   //main view
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 30),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        ClipRect(child: Image.asset('assets/images/cludy.png')),
-                        Column(
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 30),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            //degree of temperature
-                            RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: _currentWeather!.temperature
-                                        .toStringAsFixed(0),
-                                    style: AppTheme
-                                        .lightTheme
-                                        .textTheme
-                                        .bodyLarge!
-                                        .copyWith(
-                                          fontSize: 80,
-                                          // fontWeight: FontWeight.bold,
-                                        ),
-                                  ),
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.top,
-                                    child: Transform.translate(
-                                      offset: const Offset(-2, -70),
-                                      child: Text(
-                                        '°C',
-                                        style: TextStyle(fontSize: 24),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            // animation
+                            Lottie.asset(
+                              getWeatherAnimation(_currentWeather!.main),
+                              width: screenWidth * 0.3,
+                              height: screenHeight * 0.3,
                             ),
-                            //weather description
-                            Text(
-                              _currentWeather!.main,
-                              style: AppTheme.lightTheme.textTheme.bodyMedium!
-                                  .copyWith(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
+                            Column(
+                              children: [
+                                //degree of temperature
+                                RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: _currentWeather!.temperature
+                                            .toStringAsFixed(0),
+                                        style: AppTheme
+                                            .lightTheme
+                                            .textTheme
+                                            .bodyLarge!
+                                            .copyWith(
+                                              fontSize: 80,
+                                              // fontWeight: FontWeight.bold,
+                                            ),
+                                      ),
+                                      WidgetSpan(
+                                        alignment: PlaceholderAlignment.top,
+                                        child: Transform.translate(
+                                          offset: const Offset(-2, -70),
+                                          child: Text(
+                                            '°C',
+                                            style: TextStyle(fontSize: 24),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                ),
+                                //weather description
+                                Text(
+                                  _currentWeather!.main,
+                                  style: AppTheme
+                                      .lightTheme
+                                      .textTheme
+                                      .bodyMedium!
+                                      .copyWith(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
