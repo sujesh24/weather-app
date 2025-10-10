@@ -4,6 +4,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:weather_app/models/weather.dart';
 import 'package:http/http.dart' as http;
+import 'package:weather_app/models/weather_forecast.dart';
 
 class WeatherServices {
   final String apiKey;
@@ -19,6 +20,24 @@ class WeatherServices {
       return Weather.fromJson(
         Map<String, dynamic>.from(jsonDecode(response.body) as Map),
       );
+    } else {
+      throw Exception('Failed to load weather data');
+    }
+  }
+
+  //fetch weather hourly{weather forecast}
+  Future<List<WeatherForecast>> fetchWeatherHourly(String cityName) async {
+    final response = await http.get(
+      Uri.parse(
+        'https://api.openweathermap.org/data/2.5/forecast?q=$cityName&appid=$apiKey&units=metric',
+      ),
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final List<dynamic> list = data['list'] as List<dynamic>;
+      return list
+          .map((item) => WeatherForecast.fromJson(item as Map<String, dynamic>))
+          .toList();
     } else {
       throw Exception('Failed to load weather data');
     }
