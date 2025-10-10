@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 import 'package:weather_app/api/weather_api.dart';
 import 'package:weather_app/core/theme.dart';
 import 'package:weather_app/models/weather.dart';
+import 'package:weather_app/models/weather_forecast.dart';
 import 'package:weather_app/presentation/widgets/detail.dart';
 import 'package:weather_app/presentation/widgets/shimmer_loading.dart';
 import 'package:weather_app/services/weather_services.dart';
@@ -19,25 +20,41 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _weatherServices = WeatherServices(OpenWeatherAPI.openWeatherAPIKey);
   Weather? _currentWeather;
+  List<WeatherForecast> _weatherForecast = [];
 
   @override
   void initState() {
     super.initState();
     _fetchWeather();
+    _fetchWeatherForecast();
   }
 
   //fetch weather
   Future<void> _fetchWeather() async {
     try {
       String cityName = await _weatherServices.getCityName();
-      print('City Name: $cityName');
       Weather weather = await _weatherServices.fetchWeather(cityName);
-      print('Weather fetched: ${weather.cityName}');
       setState(() {
         _currentWeather = weather;
       });
     } catch (e) {
       print('Error fetching weather: $e');
+    }
+  }
+
+  //fetch weather forecast
+  Future<void> _fetchWeatherForecast() async {
+    try {
+      String cityName = await _weatherServices.getCityName();
+      List<WeatherForecast> forecasts = await _weatherServices
+          .fetchWeatherHourly(cityName);
+      setState(() {
+        if (forecasts.isNotEmpty) {
+          _weatherForecast = forecasts;
+        }
+      });
+    } catch (e) {
+      print('Error fetching weather forecast: $e');
     }
   }
 
@@ -206,6 +223,55 @@ class _HomeScreenState extends State<HomeScreen> {
                     data:
                         'Visibility: ${_currentWeather!.visibility.toStringAsFixed(0)} m',
                     iconImage: 'assets/visibility.png',
+                  ),
+
+                  //hourly forcast
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    height: screenHeight * 0.15,
+                    width: double.infinity,
+                    child: ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: _weatherForecast.length,
+                      scrollDirection: Axis.horizontal,
+                      itemBuilder: (context, index) {
+                        final forecast = _weatherForecast[index];
+                        return Container(
+                          width: 100,
+                          margin: EdgeInsets.only(right: 12),
+                          padding: EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                DateFormat('HH:mm').format(forecast.dateTime),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                '${forecast.temperature.toStringAsFixed(0)}°C',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                forecast.main,
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),

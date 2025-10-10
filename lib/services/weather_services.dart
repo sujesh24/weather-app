@@ -29,7 +29,7 @@ class WeatherServices {
   Future<List<WeatherForecast>> fetchWeatherHourly(String cityName) async {
     final response = await http.get(
       Uri.parse(
-        'https://api.openweathermap.org/data/2.5/forecast?q=$cityName&appid=$apiKey&units=metric',
+        'https://api.openweathermap.org/data/2.5/forecast?q=$cityName&appid=$apiKey&units=metric&cnt=8',
       ),
     );
     if (response.statusCode == 200) {
