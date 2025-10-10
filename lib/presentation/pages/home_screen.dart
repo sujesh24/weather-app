@@ -6,6 +6,7 @@ import 'package:weather_app/api/weather_api.dart';
 import 'package:weather_app/core/theme.dart';
 import 'package:weather_app/models/weather.dart';
 import 'package:weather_app/presentation/widgets/detail.dart';
+import 'package:weather_app/presentation/widgets/shimmer_loading.dart';
 import 'package:weather_app/services/weather_services.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -81,12 +82,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    DefaultColors.white,
-                    Colors.orange.shade200,
-                    DefaultColors.lightOrange,
-                    DefaultColors.darkOrange,
+                    Color.fromARGB(255, 255, 255, 255),
+                    Color.fromARGB(255, 255, 176, 84),
+                    Color.fromARGB(255, 255, 161, 78),
+                    Color.fromARGB(255, 255, 176, 84),
+                    Color.fromARGB(255, 255, 255, 255),
                   ],
-                  stops: [0.0, 0.35, 0.75, 1.0],
+                  stops: [0.0, 0.3, 0.55, 0.85, 1.0],
                 ),
               ),
               padding: EdgeInsets.only(
@@ -119,10 +121,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.transparent.withOpacity(0.03),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         padding: EdgeInsets.symmetric(horizontal: 30),
@@ -208,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             )
-          : const Center(child: CircularProgressIndicator()),
+          : const ShimmerLoading(),
     );
   }
 }
