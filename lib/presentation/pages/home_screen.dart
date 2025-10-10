@@ -98,14 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Color.fromARGB(255, 255, 255, 255),
-                    Color.fromARGB(255, 255, 176, 84),
-                    Color.fromARGB(255, 255, 161, 78),
-                    Color.fromARGB(255, 255, 176, 84),
-                    Color.fromARGB(255, 255, 255, 255),
-                  ],
-                  stops: [0.0, 0.3, 0.55, 0.85, 1.0],
+                  colors: [Color(0xff595cff), Color(0xffc6f8ff)],
+                  stops: [0.0, 1.0],
+                  transform: GradientRotation(180 * 3.14 / 180),
                 ),
               ),
               padding: EdgeInsets.only(
@@ -140,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
+                        height: screenHeight * 0.25,
                         decoration: BoxDecoration(
                           color: Colors.transparent.withOpacity(0.03),
                           borderRadius: BorderRadius.circular(20),
@@ -237,35 +233,34 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemBuilder: (context, index) {
                         final forecast = _weatherForecast[index];
                         return Container(
-                          width: 100,
+                          width: 80,
                           margin: EdgeInsets.only(right: 12),
                           padding: EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(15),
+                            borderRadius: BorderRadius.circular(30),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 DateFormat('HH:mm').format(forecast.dateTime),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
+                                style: TextStyle(fontSize: 14),
+                              ),
+
+                              SizedBox(height: 4),
+                              Lottie.asset(
+                                getWeatherAnimation(
+                                  _weatherForecast[index].main,
                                 ),
+                                width: 40,
+                                height: 40,
+                                fit: BoxFit.cover,
                               ),
                               SizedBox(height: 8),
                               Text(
                                 '${forecast.temperature.toStringAsFixed(0)}°C',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                forecast.main,
-                                style: TextStyle(fontSize: 12),
+                                style: TextStyle(fontSize: 18),
                               ),
                             ],
                           ),
