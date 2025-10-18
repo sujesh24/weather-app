@@ -6,10 +6,20 @@ class ShimmerLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double screenHeight = MediaQuery.of(context).size.height;
+
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: Colors.white,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff595cff), Color(0xffc6f8ff)],
+          stops: [0.0, 1.0],
+          transform: GradientRotation(180 * 3.14 / 180),
+        ),
+      ),
       padding: EdgeInsets.only(
         top: MediaQuery.of(context).padding.top + 16,
         left: 16,
@@ -17,8 +27,8 @@ class ShimmerLoading extends StatelessWidget {
         bottom: 16,
       ),
       child: Shimmer.fromColors(
-        baseColor: Colors.grey[300]!,
-        highlightColor: Colors.grey[100]!,
+        baseColor: Colors.white.withOpacity(0.3),
+        highlightColor: Colors.white.withOpacity(0.1),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -44,9 +54,9 @@ class ShimmerLoading extends StatelessWidget {
             const SizedBox(height: 48),
             // Main weather card shimmer
             Container(
-              height: 200,
+              height: screenHeight * 0.25,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Colors.white.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
@@ -57,6 +67,24 @@ class ShimmerLoading extends StatelessWidget {
             _buildShimmerCard(),
             const SizedBox(height: 16),
             _buildShimmerCard(),
+            const SizedBox(height: 24),
+            // Hourly forecast shimmer
+            SizedBox(
+              height: screenHeight * 0.15,
+              child: Row(
+                children: List.generate(
+                  4,
+                  (index) => Container(
+                    width: 80,
+                    margin: EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
