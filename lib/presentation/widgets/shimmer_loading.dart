@@ -72,8 +72,9 @@ class ShimmerLoading extends StatelessWidget {
             SizedBox(
               height: screenHeight * 0.15,
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
-                  4,
+                  3,
                   (index) => Container(
                     width: 80,
                     margin: EdgeInsets.only(right: 12),
